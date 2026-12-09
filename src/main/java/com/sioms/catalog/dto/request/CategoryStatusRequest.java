@@ -1,7 +1,6 @@
 package com.sioms.catalog.dto.request;
 
-import com.sioms.catalog.entity.Category;
-import jakarta.validation.constraints.NotBlank;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
