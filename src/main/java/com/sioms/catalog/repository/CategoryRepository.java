@@ -16,4 +16,6 @@ public interface CategoryRepository extends JpaRepository<Category , Long > {
 
     // TODO 3: Find all active categories
     List<Category> findByActiveTrue();
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 }
