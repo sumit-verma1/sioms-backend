@@ -8,6 +8,8 @@ import com.sioms.catalog.entity.Category;
 import com.sioms.catalog.mapper.CategoryMapper;
 import com.sioms.catalog.repository.CategoryRepository;
 import com.sioms.catalog.service.CategoryService;
+import com.sioms.shared.exception.DuplicateResourceException;
+import com.sioms.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,7 +30,7 @@ public class CategoryServiceImpl implements CategoryService {
     public CategoryResponse createCategory(CategoryCreateRequest request , Long actorId) {
         String name = request.getName().strip();
         if(categoryRepository.existsByNameIgnoreCase(name)){
-            throw new RuntimeException("Category already exists");
+            throw new DuplicateResourceException("Category already exists");
         }
         Category entity =categoryMapper.toEntity(request);
         entity.setActive(true);
@@ -76,7 +78,7 @@ public class CategoryServiceImpl implements CategoryService {
 
         String name = request.getName().strip();
         if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name , id)) {
-            throw new RuntimeException("Category already exists");
+            throw new DuplicateResourceException("Category already exists");
         }
         categoryMapper.updateEntity(category, request);
         category.setName(name);
@@ -99,7 +101,7 @@ public class CategoryServiceImpl implements CategoryService {
     private Category findCategoryOrThrow(Long id){
         return categoryRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResourceNotFoundException(
                                 "Category not found with ID: " + id));
     }
 
