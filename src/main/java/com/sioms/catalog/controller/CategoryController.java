@@ -8,6 +8,7 @@ import com.sioms.catalog.dto.response.CategoryResponse;
 import com.sioms.catalog.service.CategoryService;
 import com.sioms.shared.exception.InvalidRequestException;
 import com.sioms.shared.response.PageResponse;
+import com.sioms.shared.util.PaginationUtils;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -31,7 +32,8 @@ public class CategoryController {
 
     private final CategoryService categoryService;
     private final Long actorId;
-    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("id", "name", "createdAt", "updatedAt");
+    private static final Set<String> ALLOWED_SORT_FIELDS =
+            Set.of("id", "name", "createdAt", "updatedAt");
 
     public CategoryController(
             CategoryService categoryService,
@@ -49,32 +51,14 @@ public class CategoryController {
             @RequestParam(defaultValue = "asc") String sortDir,
             @RequestParam(required = false) String search ,
             @RequestParam(required = false) Boolean active) {
-        if (page < 0 ) {
-            throw new InvalidRequestException(
-                    "Page number must not be negative");
-        }
-        if (size < 1 || size > 100) {
-            throw new InvalidRequestException(
-                    "Page size must be between 1 and 100");
-        }
-        if(!ALLOWED_SORT_FIELDS.contains(sortBy)){
-            throw new InvalidRequestException(
-                    "Invalid sorting field: " + sortBy);
-        }
-        if (!sortDir.equalsIgnoreCase("asc")
-                && !sortDir.equalsIgnoreCase("desc")) {
-            throw new InvalidRequestException(
-                    "Sorting direction must be asc or desc");
-        }
-        Sort sort = Sort.by(
-                Sort.Direction.fromString(sortDir),
-                sortBy
+
+        Pageable pageable = PaginationUtils.createPageable(
+                page,
+                size,
+                sortBy,
+                sortDir,
+                ALLOWED_SORT_FIELDS
         );
-        if (!"id".equals(sortBy)) {
-            sort = sort.and(Sort.by("id").ascending());
-        }
-        Pageable pageable = PageRequest.of(page, size , sort);
-        // Category searching
         Page<CategoryResponse> response =
                 categoryService.getCategories(search, active, pageable);
         PageResponse<CategoryResponse> pageResponse = PageResponse.from(response);
