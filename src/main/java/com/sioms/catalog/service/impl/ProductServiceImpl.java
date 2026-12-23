@@ -13,6 +13,7 @@ import com.sioms.catalog.service.ProductService;
 import com.sioms.catalog.specification.ProductSpecification;
 import com.sioms.shared.exception.BusinessRuleViolationException;
 import com.sioms.shared.exception.DuplicateResourceException;
+import com.sioms.shared.exception.InvalidRequestException;
 import com.sioms.shared.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -89,8 +90,9 @@ public class ProductServiceImpl implements ProductService {
         // TODO 1: Validate minimum and maximum price range
         if (minPrice != null && maxPrice != null
                 && minPrice.compareTo(maxPrice) > 0) {
-            throw new BusinessRuleViolationException(
-                    "Minimum price cannot be greater than maximum pric"
+
+            throw new InvalidRequestException(
+                    "Minimum price cannot be greater than maximum price"
             );
         }
         // TODO 2: Create unrestricted Specification
