@@ -43,7 +43,7 @@ public class User {
     @Column(nullable = false, unique = true, length = 254)
     private String email;
 
-    @Column(length = 16)
+    @Column(length = 16, unique = true)
     private String phoneNumber;
 
     @CreationTimestamp
